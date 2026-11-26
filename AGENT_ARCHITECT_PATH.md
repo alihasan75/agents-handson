@@ -1676,3 +1676,12 @@ Which setting: policy answers use temperature 0, with a cap above a finished ans
 Decision I am keeping: prompts/MODEL.md sets temperature 0 for policy answers.
 Cost (USD): 0
 ```
+
+```text
+Lesson: L04
+Date: 2026-11-26
+Built: prompts/opsdesk_v1.md. Two calls at temperature 0: one with order 1842 in_transit, one with no order data.
+Broke: nothing. The missing-data answer was "I need an order id." It did not invent a status, so the prompt was not rewritten.
+Decision I am keeping: the system prompt names the operator, the goal, the missing-id rule, and the ban on invented statuses.
+Cost (USD): 0
+```
