@@ -1664,3 +1664,15 @@ Broke: the package was not installed in the venv, so the first module run failed
 Decision I am keeping: every model call returns text, input tokens, output tokens, latency, and model id. A timeout is ModelTimeout.
 Cost (USD): 0
 ```
+
+```text
+Lesson: L03
+Date: 2026-11-26
+Built: scripts/knob_check.py and prompts/MODEL.md. complete() now takes temperature and max_output_tokens.
+Broke: a 24-token cap truncated every run at the same words, so temperature 0 and 0.8 looked identical until the cap was raised.
+What varied: temperature 0.8 changed the third rule on 1 of 5 finished runs. Temperature 0 stayed identical on all 5.
+What truncated: max_output_tokens 24, finish=length, text cut at "2. A damaged item can".
+Which setting: policy answers use temperature 0, with a cap above a finished answer (80 worked, 24 did not).
+Decision I am keeping: prompts/MODEL.md sets temperature 0 for policy answers.
+Cost (USD): 0
+```

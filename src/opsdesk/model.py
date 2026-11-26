@@ -28,6 +28,7 @@ class ModelResponse:
     output_tokens: int
     latency_ms: float
     model: str
+    finish_reason: str
 
 
 def complete(
@@ -36,15 +37,24 @@ def complete(
     timeout_s: float = _DEFAULT_TIMEOUT_S,
     base_url: str | None = None,
     model: str | None = None,
+    temperature: float | None = None,
+    max_output_tokens: int | None = None,
 ) -> ModelResponse:
     """Call the chat model once and return text, token counts, and latency."""
     if not messages:
         raise ModelError("messages must not be empty")
+    if max_output_tokens is not None and max_output_tokens < 1:
+        raise ModelError("max_output_tokens must be at least 1")
 
     configured_base_url, configured_model = _settings()
     base_url = (base_url or configured_base_url).rstrip("/")
     model_name = model or configured_model
-    payload = {
+    options: dict[str, float | int] = {}
+    if temperature is not None:
+        options["temperature"] = temperature
+    if max_output_tokens is not None:
+        options["num_predict"] = max_output_tokens
+    payload: dict[str, object] = {
         "model": model_name,
         "messages": messages,
         "stream": False,
@@ -53,6 +63,8 @@ def complete(
         "think": False,
         "keep_alive": "10m",
     }
+    if options:
+        payload["options"] = options
     started = time.perf_counter()
     try:
         with httpx.Client(timeout=timeout_s) as client:
@@ -84,6 +96,7 @@ def complete(
         output_tokens=output_tokens,
         latency_ms=latency_ms,
         model=str(body.get("model") or model_name),
+        finish_reason=str(body.get("done_reason") or "unknown"),
     )
 
 
