@@ -1646,3 +1646,12 @@ Broke: default python3 on this machine is 3.9.6, so the venv is pinned to 3.12
 Decision I am keeping: secrets live only in .env, source lives in src/opsdesk, traces live in var/. .env is gitignored.
 Cost (USD): 0
 ```
+
+```text
+Lesson: L01
+Date: 2026-11-26
+Built: docs/adrs/ADR-001-when-we-use-an-agent.md
+Broke: nothing. No model call.
+Decision I am keeping: order status is a workflow, policy summary is retrieval plus one structured call, refund is a workflow with a human gate. No agent loop in v1.
+Cost (USD): 0
+```
