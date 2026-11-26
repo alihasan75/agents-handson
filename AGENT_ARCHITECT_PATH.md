@@ -1655,3 +1655,12 @@ Broke: nothing. No model call.
 Decision I am keeping: order status is a workflow, policy summary is retrieval plus one structured call, refund is a workflow with a human gate. No agent loop in v1.
 Cost (USD): 0
 ```
+
+```text
+Lesson: L02
+Date: 2026-11-26
+Built: src/opsdesk/model.py with ModelResponse, a 30s timeout, and ModelTimeout. Two live pong calls. tests/test_model.py proves the timeout.
+Broke: the package was not installed in the venv, so the first module run failed until an editable install.
+Decision I am keeping: every model call returns text, input tokens, output tokens, latency, and model id. A timeout is ModelTimeout.
+Cost (USD): 0
+```

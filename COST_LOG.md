@@ -5,3 +5,4 @@ Append one row after every lesson that calls a model. L00 does not call a model.
 | date | lesson | model | calls | tokens | USD | note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-26 | setup | gemma4:e4b | 1 | 25 | 0 | Local Ollama warmup. Reply was `pong`. |
+| 2026-11-26 | L02 | gemma4:e4b | 2 | 36 | 0 | Two measured calls. Each was `pong`, 16 input tokens, 2 output tokens. |
