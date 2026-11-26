@@ -1,0 +1,19 @@
+# Secrets. .env.example is the committed template.
+.env
+
+# Local environments
+.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Traces, checkpoints, and local databases
+var/
+*.sqlite
+*.sqlite3
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
