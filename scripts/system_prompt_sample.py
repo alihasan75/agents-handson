@@ -1,15 +1,16 @@
 """Send prompts/opsdesk_v1.md as the system message on a model call.
 
-complete() does not load that file. This script reads it and passes the
-text as role "system", next to the operator's user message.
+release.py loads that file and names its bytes. complete() sends the text
+and prints the prompt id, hash, and model on one line.
 """
 
 from pathlib import Path
 
-from opsdesk.model import complete
+from opsdesk.model import complete, current_model
+from opsdesk.release import load_release
 
 ROOT = Path(__file__).resolve().parents[1]
-SYSTEM = (ROOT / "prompts" / "opsdesk_v1.md").read_text(encoding="utf-8").strip()
+PROMPT = ROOT / "prompts" / "opsdesk_v1.md"
 
 ORDER = """Order 1842
 Status: in_transit
@@ -24,12 +25,14 @@ CASES = {
 
 
 def main() -> None:
+    release = load_release(PROMPT, model=current_model())
     for name, user in CASES.items():
         result = complete(
             [
-                {"role": "system", "content": SYSTEM},
+                {"role": "system", "content": release.text},
                 {"role": "user", "content": user},
             ],
+            release=release,
             temperature=0,
             max_output_tokens=160,
         )

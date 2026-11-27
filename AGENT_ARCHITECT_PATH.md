@@ -1703,3 +1703,12 @@ Broke: nothing invented. v1 and v1b both passed the three checks, so the example
 Decision I am keeping: v1, instructions only. v1b (one example for order 1001) is the two-line rejected note.
 Cost (USD): 0
 ```
+
+```text
+Lesson: L07
+Date: 2026-11-27
+Built: src/opsdesk/release.py and docs/adrs/ADR-002-model-client.md. complete() prints prompt_id, sha256, and model on one line.
+Broke: nothing. Changing customer to customers in a copy changed the hash. prompts/opsdesk_v1.md was left as it is.
+Decision I am keeping: a release is the raw prompt bytes plus the model id. Callers see ModelResponse, not the provider SDK.
+Cost (USD): 0
+```

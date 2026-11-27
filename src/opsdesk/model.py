@@ -9,6 +9,8 @@ from pathlib import Path
 
 import httpx
 
+from opsdesk.release import Release
+
 _ROOT = Path(__file__).resolve().parents[2]
 _DEFAULT_TIMEOUT_S = 30.0
 
@@ -39,6 +41,7 @@ def complete(
     model: str | None = None,
     temperature: float | None = None,
     max_output_tokens: int | None = None,
+    release: Release | None = None,
 ) -> ModelResponse:
     """Call the chat model once and return text, token counts, and latency."""
     if not messages:
@@ -48,7 +51,11 @@ def complete(
 
     configured_base_url, configured_model = _settings()
     base_url = (base_url or configured_base_url).rstrip("/")
-    model_name = model or configured_model
+    if release is not None and model is not None and model != release.model:
+        raise ModelError("model does not match the release")
+    model_name = release.model if release is not None else (model or configured_model)
+    if release is not None:
+        print(release.log_line(), flush=True)
     options: dict[str, float | int] = {}
     if temperature is not None:
         options["temperature"] = temperature
@@ -98,6 +105,11 @@ def complete(
         model=str(body.get("model") or model_name),
         finish_reason=str(body.get("done_reason") or "unknown"),
     )
+
+
+def current_model() -> str:
+    _, model_name = _settings()
+    return model_name
 
 
 def _settings() -> tuple[str, str]:
