@@ -8,3 +8,4 @@ Append one row after every lesson that calls a model. L00 does not call a model.
 | 2026-11-26 | L02 | gemma4:e4b | 2 | 36 | 0 | Two measured calls. Each was `pong`, 16 input tokens, 2 output tokens. |
 | 2026-11-26 | L03 | gemma4:e4b | 33 | 6112 | 0 | Probe, cap-24 series, cap-80 series, and the final knob_check.py run. Local model, USD 0. |
 | 2026-11-26 | L04 | gemma4:e4b | 2 | 349 | 0 | System prompt with a real order blurb, then with no order data. Temperature 0. |
+| 2026-11-26 | L05 | gemma4:e4b | 2 | 935 | 0 | One valid OrderAnswer, then one repair of status on_the_truck. Temperature 0. |

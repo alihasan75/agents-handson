@@ -1685,3 +1685,12 @@ Broke: nothing. The missing-data answer was "I need an order id." It did not inv
 Decision I am keeping: the system prompt names the operator, the goal, the missing-id rule, and the ban on invented statuses.
 Cost (USD): 0
 ```
+
+```text
+Lesson: L05
+Date: 2026-11-26
+Built: src/opsdesk/schemas.py OrderAnswer. A call returns the schema or raises SchemaError after one repair. Samples in var/samples/ are gitignored.
+Broke: nothing on the live order. The repair case used a rejected status, on_the_truck, which is outside the allowed list.
+Decision I am keeping: downstream code reads order_id, status, known, and reply from OrderAnswer. Plain model text is not an answer.
+Cost (USD): 0
+```
