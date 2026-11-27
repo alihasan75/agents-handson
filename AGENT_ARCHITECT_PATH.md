@@ -1694,3 +1694,12 @@ Broke: nothing on the live order. The repair case used a rejected status, on_the
 Decision I am keeping: downstream code reads order_id, status, known, and reply from OrderAnswer. Plain model text is not an answer.
 Cost (USD): 0
 ```
+
+```text
+Lesson: L06
+Date: 2026-11-27
+Built: scripts/prompt_variants.py. prompts/opsdesk_v1.md now says instructions-only is current.
+Broke: nothing invented. v1 and v1b both passed the three checks, so the example fixed no failure.
+Decision I am keeping: v1, instructions only. v1b (one example for order 1001) is the two-line rejected note.
+Cost (USD): 0
+```
