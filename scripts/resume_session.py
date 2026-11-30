@@ -40,7 +40,7 @@ def main() -> None:
             {"role": "user", "content": "What is 17 + 25?"},
         ],
         (ADD,),
-        Limits(max_model_turns=4),
+        Limits(max_steps=4),
         call=tracked,
         release=release,
     )
@@ -60,7 +60,7 @@ def main() -> None:
     resumed = run(
         resumed_messages,
         (ADD,),
-        Limits(max_model_turns=4),
+        Limits(max_steps=4),
         call=tracked,
         release=release,
     )
@@ -71,7 +71,7 @@ def main() -> None:
     damaged = run(
         damaged_messages,
         (ADD,),
-        Limits(max_model_turns=4),
+        Limits(max_steps=4),
         call=tracked,
         release=release,
     )
@@ -91,7 +91,7 @@ def main() -> None:
     sentinel = run(
         sentinel_messages,
         (ADD,),
-        Limits(max_model_turns=4),
+        Limits(max_steps=4),
         call=tracked,
         release=release,
     )
@@ -103,7 +103,7 @@ def main() -> None:
     sentinel_dropped = run(
         sentinel_dropped_messages,
         (ADD,),
-        Limits(max_model_turns=4),
+        Limits(max_steps=4),
         call=tracked,
         release=release,
     )

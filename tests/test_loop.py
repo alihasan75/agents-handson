@@ -28,7 +28,7 @@ def test_answer_follows_the_tool_result() -> None:
     result = run(
         [{"role": "user", "content": "What is 17 + 25?"}],
         (ADD,),
-        Limits(max_model_turns=4),
+        Limits(max_steps=4),
         call=call,
     )
 
@@ -50,16 +50,21 @@ def test_loop_stops_after_four_model_turns() -> None:
     def call(messages: list[dict[str, object]], **_: object) -> ModelResponse:
         nonlocal calls
         calls += 1
-        return _response("", (ToolCall("add", {"a": 1, "b": 1}),))
+        return _response("", (ToolCall("add", {"a": calls, "b": 1}),))
 
     result = run(
         [{"role": "user", "content": "keep adding"}],
         (ADD,),
-        Limits(max_model_turns=4),
+        Limits(max_steps=4),
         call=call,
     )
 
     assert calls == 4
     assert result.stop_reason == "max_steps"
     assert result.final_text == ""
-    assert result.steps == ("tool add -> 2",) * 4
+    assert result.steps == (
+        "tool add -> 2",
+        "tool add -> 3",
+        "tool add -> 4",
+        "tool add -> 5",
+    )

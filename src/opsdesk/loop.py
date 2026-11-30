@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
@@ -16,7 +17,9 @@ from opsdesk.model import (
 
 @dataclass(frozen=True)
 class Limits:
-    max_model_turns: int = 4
+    max_steps: int = 4
+    max_input_tokens: int = 2000
+    repeat_tool_limit: int = 2
 
 
 @dataclass(frozen=True)
@@ -63,21 +66,28 @@ def run(
     temperature: float = 0,
     release: object | None = None,
 ) -> RunResult:
-    """Stop at a final answer or after limits.max_model_turns model calls."""
-    if limits.max_model_turns < 1:
-        raise ValueError("max_model_turns must be at least 1")
+    """Stop for a final answer, a step limit, a repeated tool call, or a token budget."""
+    if limits.max_steps < 1:
+        raise ValueError("max_steps must be at least 1")
+    if limits.repeat_tool_limit < 1:
+        raise ValueError("repeat_tool_limit must be at least 1")
     caller = call or complete
     by_name = {tool.spec.name: tool for tool in tools}
     specs = tuple(tool.spec for tool in tools)
     conversation = list(messages)
     steps: list[str] = []
-    for turn in range(limits.max_model_turns):
+    seen_calls: dict[tuple[str, str], int] = {}
+    input_tokens = 0
+    for _turn in range(limits.max_steps):
+        if input_tokens > limits.max_input_tokens:
+            return _stopped(conversation, steps, "budget")
         response = caller(
             conversation,
             tools=specs,
             temperature=temperature,
             release=release,
         )
+        input_tokens += response.input_tokens
         conversation.append(assistant_message(response))
         if not response.tool_calls:
             steps.append("final")
@@ -88,17 +98,34 @@ def run(
                 messages=tuple(conversation),
             )
         for tool_call in response.tool_calls:
+            key = _call_key(tool_call.name, tool_call.arguments)
+            seen_calls[key] = seen_calls.get(key, 0) + 1
+            if seen_calls[key] >= limits.repeat_tool_limit:
+                steps.append(f"repeat {tool_call.name}")
+                return _stopped(conversation, steps, "repeat_tool")
             result = _invoke(by_name, tool_call.name, tool_call.arguments)
             conversation.append(tool_result_message(tool_call.name, result))
             steps.append(f"tool {tool_call.name} -> {result}")
-        if turn == limits.max_model_turns - 1:
-            break
+        if input_tokens > limits.max_input_tokens:
+            return _stopped(conversation, steps, "budget")
+    return _stopped(conversation, steps, "max_steps")
+
+
+def _stopped(
+    conversation: list[dict[str, object]],
+    steps: list[str],
+    stop_reason: str,
+) -> RunResult:
     return RunResult(
         final_text="",
         steps=tuple(steps),
-        stop_reason="max_steps",
+        stop_reason=stop_reason,
         messages=tuple(conversation),
     )
+
+
+def _call_key(name: str, arguments: Mapping[str, object]) -> tuple[str, str]:
+    return name, json.dumps(dict(arguments), sort_keys=True)
 
 
 def _invoke(

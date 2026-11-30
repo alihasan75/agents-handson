@@ -1730,3 +1730,12 @@ Broke: deleting the tool result 42 did not change "Add 10 to that." The assistan
 Decision I am keeping: the tool result is required when it is not recomputable from the tool-call arguments. A stored 100 made the follow-up call add(100, 10). Without that tool message, the follow-up called add(42, 10) instead. The original file still has the tool result 42.
 Cost (USD): 0
 ```
+
+```text
+Lesson: L10
+Date: 2026-11-30
+Built: Limits.max_steps, max_input_tokens, and repeat_tool_limit. tests/test_stops.py forces max_steps, repeat_tool, and budget with a fake model.
+Broke: nothing. No model call. A normal add at 10 input tokens per turn still finishes under a budget of 100. A chatty loop at 80 input tokens per turn stops with budget.
+Decision I am keeping: stop reasons are final, max_steps, repeat_tool, and budget. The repeated tool call is not executed.
+Cost (USD): 0
+```

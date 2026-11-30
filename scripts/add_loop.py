@@ -30,7 +30,7 @@ def main() -> None:
             {"role": "user", "content": "What is 17 + 25?"},
         ],
         (ADD,),
-        Limits(max_model_turns=4),
+        Limits(max_steps=4),
         call=tracked,
     )
     for index, message in enumerate(result.messages, start=1):
