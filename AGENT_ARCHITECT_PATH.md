@@ -1721,3 +1721,12 @@ Broke: a response with no tool call was parsed as an invalid tool_calls value. A
 Decision I am keeping: the message order is user, assistant tool call, tool result, assistant answer. The provider JSON stays in model.py.
 Cost (USD): 0
 ```
+
+```text
+Lesson: L09
+Date: 2026-11-30
+Built: src/opsdesk/session.py and var/sessions/add-17-25.json. The file holds the messages, the add_v1 release triple, and stop_reason final.
+Broke: deleting the tool result 42 did not change "Add 10 to that." The assistant tool call still had a=17 and b=25, and the model added those itself.
+Decision I am keeping: the tool result is required when it is not recomputable from the tool-call arguments. A stored 100 made the follow-up call add(100, 10). Without that tool message, the follow-up called add(42, 10) instead. The original file still has the tool result 42.
+Cost (USD): 0
+```

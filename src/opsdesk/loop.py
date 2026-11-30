@@ -61,6 +61,7 @@ def run(
     *,
     call: Callable[..., ModelResponse] | None = None,
     temperature: float = 0,
+    release: object | None = None,
 ) -> RunResult:
     """Stop at a final answer or after limits.max_model_turns model calls."""
     if limits.max_model_turns < 1:
@@ -71,7 +72,12 @@ def run(
     conversation = list(messages)
     steps: list[str] = []
     for turn in range(limits.max_model_turns):
-        response = caller(conversation, tools=specs, temperature=temperature)
+        response = caller(
+            conversation,
+            tools=specs,
+            temperature=temperature,
+            release=release,
+        )
         conversation.append(assistant_message(response))
         if not response.tool_calls:
             steps.append("final")
