@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,6 +26,19 @@ class ModelError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class ToolCall:
+    name: str
+    arguments: Mapping[str, object]
+
+
+@dataclass(frozen=True)
+class ToolSpec:
+    name: str
+    description: str
+    parameters: Mapping[str, object]
+
+
+@dataclass(frozen=True)
 class ModelResponse:
     text: str
     input_tokens: int
@@ -31,10 +46,11 @@ class ModelResponse:
     latency_ms: float
     model: str
     finish_reason: str
+    tool_calls: tuple[ToolCall, ...] = ()
 
 
 def complete(
-    messages: list[dict[str, str]],
+    messages: list[dict[str, object]],
     *,
     timeout_s: float = _DEFAULT_TIMEOUT_S,
     base_url: str | None = None,
@@ -42,6 +58,7 @@ def complete(
     temperature: float | None = None,
     max_output_tokens: int | None = None,
     release: Release | None = None,
+    tools: tuple[ToolSpec, ...] = (),
 ) -> ModelResponse:
     """Call the chat model once and return text, token counts, and latency."""
     if not messages:
@@ -72,6 +89,8 @@ def complete(
     }
     if options:
         payload["options"] = options
+    if tools:
+        payload["tools"] = [_provider_tool(tool) for tool in tools]
     started = time.perf_counter()
     try:
         with httpx.Client(timeout=timeout_s) as client:
@@ -88,8 +107,15 @@ def complete(
 
     body = response.json()
     message = body.get("message") or {}
+    if not isinstance(message, dict):
+        raise ModelError("model response did not include a message")
     text = message.get("content")
-    if not isinstance(text, str) or text == "":
+    if text is None:
+        text = ""
+    if not isinstance(text, str):
+        raise ModelError("model response content must be a string")
+    tool_calls = _tool_calls(message)
+    if text == "" and not tool_calls:
         raise ModelError("model response did not include message content")
     try:
         input_tokens = int(body["prompt_eval_count"])
@@ -104,7 +130,67 @@ def complete(
         latency_ms=latency_ms,
         model=str(body.get("model") or model_name),
         finish_reason=str(body.get("done_reason") or "unknown"),
+        tool_calls=tool_calls,
     )
+
+
+def assistant_message(response: ModelResponse) -> dict[str, object]:
+    """Provider-shaped assistant turn. Callers do not build tool-call JSON."""
+    message: dict[str, object] = {"role": "assistant", "content": response.text}
+    if response.tool_calls:
+        message["tool_calls"] = [
+            {
+                "type": "function",
+                "function": {
+                    "name": call.name,
+                    "arguments": dict(call.arguments),
+                },
+            }
+            for call in response.tool_calls
+        ]
+    return message
+
+
+def tool_result_message(name: str, content: str) -> dict[str, object]:
+    """Provider-shaped tool result. The loop only supplies the name and text."""
+    return {"role": "tool", "name": name, "content": content}
+
+
+def _provider_tool(tool: ToolSpec) -> dict[str, object]:
+    return {
+        "type": "function",
+        "function": {
+            "name": tool.name,
+            "description": tool.description,
+            "parameters": dict(tool.parameters),
+        },
+    }
+
+
+def _tool_calls(message: Mapping[str, object]) -> tuple[ToolCall, ...]:
+    raw = message.get("tool_calls") or []
+    if not isinstance(raw, list):
+        raise ModelError("tool_calls must be a list")
+    calls: list[ToolCall] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            raise ModelError("tool call must be an object")
+        function = item.get("function") or item
+        if not isinstance(function, dict):
+            raise ModelError("tool call function must be an object")
+        name = function.get("name")
+        arguments = function.get("arguments") or {}
+        if isinstance(arguments, str):
+            try:
+                arguments = json.loads(arguments)
+            except json.JSONDecodeError as exc:
+                raise ModelError("tool call arguments are not valid JSON") from exc
+        if not isinstance(name, str) or not name:
+            raise ModelError("tool call is missing a name")
+        if not isinstance(arguments, dict):
+            raise ModelError("tool call arguments must be an object")
+        calls.append(ToolCall(name=name, arguments=arguments))
+    return tuple(calls)
 
 
 def current_model() -> str:

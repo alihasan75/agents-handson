@@ -11,3 +11,4 @@ Append one row after every lesson that calls a model. L00 does not call a model.
 | 2026-11-26 | L05 | gemma4:e4b | 2 | 935 | 0 | One valid OrderAnswer, then one repair of status on_the_truck. Temperature 0. |
 | 2026-11-26 | L06 | gemma4:e4b | 6 | 2431 | 0 | v1 and v1b on a clear order, a missing id, and an id absent from the text. Temperature 0. |
 | 2026-11-27 | L07 | gemma4:e4b | 2 | 456 | 0 | Two pong calls. The second prompt changed customer to customers and the sha256 changed. |
+| 2026-11-27 | L08 | gemma4:e4b | 2 | 262 | 0 | add(17, 25) then the final text. Two earlier diagnostic calls were not metered. |

@@ -1712,3 +1712,12 @@ Broke: nothing. Changing customer to customers in a copy changed the hash. promp
 Decision I am keeping: a release is the raw prompt bytes plus the model id. Callers see ModelResponse, not the provider SDK.
 Cost (USD): 0
 ```
+
+```text
+Lesson: L08
+Date: 2026-11-27
+Built: src/opsdesk/loop.py. The live run called add(17, 25), stored the tool result, then answered "The sum is 42."
+Broke: a response with no tool call was parsed as an invalid tool_calls value. A missing tool call is now an empty list.
+Decision I am keeping: the message order is user, assistant tool call, tool result, assistant answer. The provider JSON stays in model.py.
+Cost (USD): 0
+```
